@@ -164,9 +164,10 @@ public partial class AuthTests
         return await browser.SendAsync(request);
     }
 
-    private static async Task<HttpResponseMessage> GetWithToken(HttpClient browser, string token)
+    private static async Task<HttpResponseMessage> GetWithToken(
+        HttpClient browser, string token, string path = "/api/auth/me")
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Add("Cookie", $"{SessionCookie}={token}");
         return await browser.SendAsync(request);
     }

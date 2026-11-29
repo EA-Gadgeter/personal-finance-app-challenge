@@ -102,6 +102,23 @@ internal sealed class SessionTokens
         response.Cookies.Append(CookieName, new JwtSecurityTokenHandler().WriteToken(token), cookie);
     }
 
+    public async Task<bool> TryRenewAsync(HttpResponse response, AuthDbContext db, SessionIdentity identity,
+        CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var expires = now + IdleTimeout;
+        var updated = await ActiveSession(db, identity, now)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(session => session.IdleExpiresAt,
+                session => session.IdleExpiresAt > expires ? session.IdleExpiresAt : expires), cancellationToken);
+        if (updated == 0)
+        {
+            return false;
+        }
+
+        WriteCookie(response, identity, expires);
+        return true;
+    }
+
     public static void ClearCookie(HttpResponse response) =>
         response.Cookies.Delete(CookieName, CookieOptions());
 

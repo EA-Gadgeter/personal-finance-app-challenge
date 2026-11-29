@@ -126,26 +126,15 @@ internal static class AuthEndpoints
 
     private static async Task<IResult> CurrentAccount(
         HttpContext context, UserManager<IdentityUser> users, AuthDbContext db,
-        SessionTokens tokens, TimeProvider clock, CancellationToken cancellationToken)
+        SessionTokens tokens, CancellationToken cancellationToken)
     {
         var identity = SessionTokens.ReadIdentity(context.User)!.Value;
         var user = await users.FindByIdAsync(identity.UserId);
-        if (user is null)
+        if (user is null || !await tokens.TryRenewAsync(context.Response, db, identity, cancellationToken))
         {
             return Results.Challenge();
         }
 
-        var now = clock.GetUtcNow();
-        var expires = now + SessionTokens.IdleTimeout;
-        var updated = await SessionTokens.ActiveSession(db, identity, now)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(session => session.IdleExpiresAt,
-                session => session.IdleExpiresAt > expires ? session.IdleExpiresAt : expires), cancellationToken);
-        if (updated == 0)
-        {
-            return Results.Challenge();
-        }
-
-        tokens.WriteCookie(context.Response, identity, expires);
         return Results.Ok(new { user.Id, user.Email });
     }
 
