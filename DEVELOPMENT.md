@@ -1,4 +1,4 @@
-# Run the signup milestone
+# Run the Transactions milestone
 
 Install the .NET 10 SDK, Node.js with npm, Docker Compose, and the EF Core CLI 10.x. Run these commands from the repository root.
 
@@ -34,7 +34,7 @@ npm --prefix web install
 npm --prefix web run dev
 ```
 
-Open [https://localhost:5173](https://localhost:5173). Vite forwards `/api` to the local ASP.NET process. After creating an account, sign in with the same credentials. Each account gets its own copy of the starter data.
+Open [https://localhost:5173](https://localhost:5173). Vite forwards `/api` to the local ASP.NET process. Create an account and sign in to browse your copy of the starter transactions. The Transactions URL preserves the current search, category, sort, and page.
 
 ## Tests
 

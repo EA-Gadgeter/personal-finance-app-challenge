@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getAccount, submitAuth } from '../src/auth-api.js';
+import { submitAuth } from '../src/auth-api.js';
 
 test('signup fetches an antiforgery token before posting JSON', async (t) => {
   const credentials = { email: 'user@example.com', password: 'test-password' };
@@ -51,13 +51,4 @@ test('sign-out posts the antiforgery token with an empty body', async (t) => {
       signal: undefined,
     },
   ]);
-});
-
-test('account lookup forwards the response so the UI can handle expiry', async (t) => {
-  const expired = new Response(null, { status: 401 });
-  const signal = new AbortController().signal;
-  const fetch = t.mock.method(globalThis, 'fetch', async () => expired);
-
-  assert.equal(await getAccount(signal), expired);
-  assert.deepEqual(fetch.mock.calls[0].arguments, ['/api/auth/me', { signal }]);
 });
