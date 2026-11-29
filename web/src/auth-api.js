@@ -19,7 +19,3 @@ export async function submitAuth(action, body, signal) {
     signal,
   });
 }
-
-export function getAccount(signal) {
-  return fetch(`${authPath}/me`, { signal });
-}
