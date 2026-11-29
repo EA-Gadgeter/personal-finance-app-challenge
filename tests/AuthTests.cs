@@ -12,7 +12,7 @@ using Xunit;
 
 namespace Finance.Api.Tests;
 
-public class AuthTests
+public partial class AuthTests
 {
     private const string Password = "Finance!A1";
     private const string SessionCookie = "__Host-finance-session";
