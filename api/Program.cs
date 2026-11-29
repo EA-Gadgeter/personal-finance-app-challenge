@@ -56,6 +56,7 @@ app.Use(async (context, next) =>
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapAuthEndpoints();
+app.MapTransactionEndpoints();
 
 app.Run();
 
