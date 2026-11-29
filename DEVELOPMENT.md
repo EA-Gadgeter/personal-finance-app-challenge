@@ -34,7 +34,7 @@ npm --prefix web install
 npm --prefix web run dev
 ```
 
-Open [https://localhost:5173](https://localhost:5173). Vite forwards `/api` to the local ASP.NET process. After creating an account, sign in with the same credentials. The account starts empty.
+Open [https://localhost:5173](https://localhost:5173). Vite forwards `/api` to the local ASP.NET process. After creating an account, sign in with the same credentials. Each account gets its own copy of the starter data.
 
 ## Tests
 

@@ -1,17 +1,22 @@
 using Finance.Api.Auth;
+using Finance.Api.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AuthDbContext>((services, options) =>
+builder.Services.AddSingleton(services =>
 {
     var connection = services.GetRequiredService<IConfiguration>().GetConnectionString("Finance")
         ?? throw new InvalidOperationException("Set the Finance database connection string.");
-    options.UseNpgsql(connection);
+    return NpgsqlDataSource.Create(connection);
 });
+builder.Services.AddDbContext<AuthDbContext>((services, options) =>
+    options.UseNpgsql(services.GetRequiredService<NpgsqlDataSource>()));
+builder.Services.AddSingleton<StarterData>();
 
 builder.Services.AddIdentityCore<IdentityUser>(options =>
     {

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Finance.Api.Data;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -41,7 +42,8 @@ internal static class AuthEndpoints
         return await next(invocation);
     }
 
-    private static async Task<IResult> Signup(Credentials input, UserManager<IdentityUser> users)
+    private static async Task<IResult> Signup(Credentials input, UserManager<IdentityUser> users,
+        StarterData starterData, CancellationToken cancellationToken)
     {
         var email = input.Email?.Trim();
         var errors = new Dictionary<string, string[]>();
@@ -74,6 +76,7 @@ internal static class AuthEndpoints
 
         if (result.Succeeded)
         {
+            await starterData.TrySeedAsync(user.Id, cancellationToken);
             return Results.StatusCode(StatusCodes.Status201Created);
         }
         if (result.Errors.Any(error => error.Code is "DuplicateEmail" or "DuplicateUserName"))
@@ -92,7 +95,7 @@ internal static class AuthEndpoints
     private static async Task<IResult> Login(
         Credentials input, UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn,
         AuthDbContext db, SessionTokens tokens, TimeProvider clock, HttpContext context,
-        CancellationToken cancellationToken)
+        StarterData starterData, CancellationToken cancellationToken)
     {
         var email = input.Email?.Trim();
         if (string.IsNullOrEmpty(email) || email.Length > 256 ||
@@ -106,6 +109,11 @@ internal static class AuthEndpoints
             !(await signIn.CheckPasswordSignInAsync(user, input.Password, lockoutOnFailure: true)).Succeeded)
         {
             return Results.Challenge();
+        }
+
+        if (!await starterData.TrySeedAsync(user.Id, cancellationToken))
+        {
+            return Results.Problem("Could not initialize your account. Sign in again.", statusCode: 503);
         }
 
         var expires = clock.GetUtcNow() + SessionTokens.IdleTimeout;
